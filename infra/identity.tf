@@ -6,7 +6,7 @@ resource "azurerm_user_assigned_identity" "deploy" {
 }
 
 resource "azurerm_role_assignment" "deploy_contributor" {
-  principal_id         = azurerm_user_assigned_identity.gh_action.principal_id
+  principal_id         = azurerm_user_assigned_identity.deploy.principal_id
   scope                = azurerm_container_app.api.id
   role_definition_name = "Contributor"
 }
@@ -16,7 +16,7 @@ resource "azurerm_federated_identity_credential" "deploy" {
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
   subject                   = "repo:jmmn96@93673551/next-departure-api@1469135533:ref:refs/heads/main"
-  user_assigned_identity_id = azurerm_user_assigned_identity.gh_action.id
+  user_assigned_identity_id = azurerm_user_assigned_identity.deploy.id
 }
 
 resource "azurerm_role_assignment" "kv_secrets_officer_deployer" {
