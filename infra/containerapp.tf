@@ -60,24 +60,3 @@ resource "azurerm_container_app" "api" {
     azurerm_role_assignment.kv_secrets_user_app
   ]
 }
-
-resource "azurerm_user_assigned_identity" "gh_action" {
-    location = local.location
-    name = "id-${local.workload}-gh_action-${local.region}"
-    resource_group_name = azurerm_resource_group.main.name
-}
-
-resource "azurerm_role_assignment" "contributor" {
-    principal_id = azurerm_user_assigned_identity.gh_action.object_id
-    scope = azurerm_resource_group.main.id
-    role_definition_name = "Contributor"
-}
-
-resource "azurerm_federated_identity_credential" "main" {
-    name = "fed-id-${local.workload}-gh_action-${local.region}"
-    audience = ["api://AzureADTokenExchange"]
-    issuer = "https://token.actions.githubusercontent.com"
-    subject = "repo:jmmn96@93673551/next-departure-api@1469135533:ref:refs/heads/main"
-    user_assigned_identity_id = azurerm_user_assigned_identity.gh_action.id
-}
-

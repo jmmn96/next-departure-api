@@ -13,3 +13,5 @@ wheels/
 
 next-departures-offline-guide.md
 offline-docs-next-departures.zip
+
+infra/.terraform
