@@ -1,4 +1,4 @@
-# next-departures-api
+# next-departure-api
 
 A small FastAPI service that returns the next tube and Overground departures at a given TfL stop.
 
