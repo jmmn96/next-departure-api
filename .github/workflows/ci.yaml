@@ -1,10 +1,10 @@
-name: Check python format and run pytest
+name: Test python, build docker image and deploy to container apps
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -12,9 +12,14 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-  
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  TEST_TAG: app:test
+
 jobs:
-  Test-python:
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository code
@@ -29,3 +34,83 @@ jobs:
           uv run ruff format --check
       - name: Test with pytest
         run: uv run pytest
+  build-and-push-image:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    steps:
+      - name: Log in to the Container registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check out repository code
+        uses: actions/checkout@v7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: type=sha,format=long,prefix=
+      - name: Build and export to Docker for testing
+        uses: docker/build-push-action@v7
+        with:
+          load: true
+          tags: ${{ env.TEST_TAG }}
+          cache-from: type=gha
+          context: .
+      - name: Smoke test image
+        run: |
+          docker run -d --name smoke -p 8000:8000 -e TFL_APP_KEY=dummy ${{ env.TEST_TAG }}
+          for i in $(seq 1 10); do curl -fsS localhost:8000/health && break; sleep 2; done
+          curl -fsS localhost:8000/health || { docker logs smoke; exit 1; }
+          docker stop smoke
+      - name: Build and push Docker image
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+  deploy-to-azure:
+    needs: build-and-push-image
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+      - name: Log into Azure using OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy new revision
+        run: |
+          az containerapp update \
+            -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
+            --image "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
+            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}"
+
+
+    
