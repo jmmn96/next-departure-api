@@ -65,9 +65,12 @@ jobs:
         with:
           load: true
           tags: ${{ env.TEST_TAG }}
-      - name: Test
+      - name: Smoke test image
         run: |
-          docker run --rm ${{ env.TEST_TAG }}
+          docker run -d --name smoke -p 8000:8000 ${{ env.TEST_TAG }}
+          for i in $(seq 1 10); do curl -fsS localhost:8000/health && break; sleep 2; done
+          curl -fsS localhost:8000/health
+          docker stop smoke
       - name: Build and push Docker image
         id: push
         uses: docker/build-push-action@v7
@@ -81,7 +84,7 @@ jobs:
       - name: Generate artifact attestation
         uses: actions/attest@v4
         with:
-          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
   deploy-to-azure:
