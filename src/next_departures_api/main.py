@@ -1,4 +1,5 @@
 import logging
+import os
 from functools import lru_cache
 from typing import Annotated
 
@@ -16,21 +17,10 @@ logging.basicConfig(
 app = FastAPI()
 
 
-class HealthCheck:
-    def __init__(self, pass_) -> None:
-        self.pass_: bool = pass_
-
-    def get_health(self):
-        return {"status": "ok"}
-
-
-health_check = HealthCheck(pass_=True)
-
-
 @app.get("/health")
 async def get_health():
-
-    return health_check.get_health()
+    image_sha = os.getenv("IMAGE_SHA") or None
+    return {"status": "ok", "image_sha": image_sha}
 
 
 @lru_cache

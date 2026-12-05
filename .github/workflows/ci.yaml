@@ -67,11 +67,15 @@ jobs:
           tags: ${{ env.TEST_TAG }}
           cache-from: type=gha
           context: .
+          build-args: |
+            image_sha=${{ github.sha }}
       - name: Smoke test image
         run: |
           docker run -d --name smoke -p 8000:8000 -e TFL_APP_KEY=dummy ${{ env.TEST_TAG }}
           for i in $(seq 1 10); do curl -fsS localhost:8000/health && break; sleep 2; done
-          curl -fsS localhost:8000/health || { docker logs smoke; exit 1; }
+          actual="$(curl -fsS localhost:8000/health | jq -r .image_sha)"
+          echo "expected=${{ github.sha }} actual=$actual"
+          [ "$actual" = "${{ github.sha }}" ]|| { docker logs smoke; exit 1; }
           docker stop smoke
       - name: Build and push Docker image
         id: push
@@ -83,6 +87,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          build-args: |
+            image_sha=${{ github.sha }}
       - name: Generate artifact attestation
         uses: actions/attest@v4
         with:
@@ -110,7 +116,8 @@ jobs:
           az containerapp update \
             -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
             --image "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}"
+            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}" \
+            -o none --only-show-errors
 
 
     
