@@ -35,6 +35,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Equivalent to activating the venv, so CMD finds `fastapi`
 ENV PATH="/app/.venv/bin:$PATH"
 
+ARG image_sha
+ENV IMAGE_SHA=${image_sha}
+
 # Clear any entrypoint inherited from the base image; the container runs CMD only
 ENTRYPOINT []
 
