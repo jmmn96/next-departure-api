@@ -1,4 +1,4 @@
-name: Check python format and run pytest
+name: Test python, build docker image and deploy to container apps
 
 on:
   pull_request:
@@ -110,7 +110,7 @@ jobs:
           az containerapp update \
             -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
             --image "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            --revision-suffix "r${GITHUB_SHA::7}"
+            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}"
 
 
     
