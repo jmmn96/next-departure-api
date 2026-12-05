@@ -60,7 +60,7 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: type=sha,format=long
+          tags: type=sha,format=long,prefix=
       - name: Build and export to Docker for testing
         uses: docker/build-push-action@v7
         with:
