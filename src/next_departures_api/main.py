@@ -19,7 +19,7 @@ app = FastAPI()
 
 @app.get("/health")
 async def get_health():
-    image_sha = os.getenv("IMAGE_SHA", None)
+    image_sha = os.getenv("IMAGE_SHA") or None
     return {"status": "ok", "image_sha": image_sha}
 
 

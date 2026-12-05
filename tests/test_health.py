@@ -1,5 +1,3 @@
-import os
-
 from fastapi.testclient import TestClient
 
 from next_departures_api.main import app
@@ -7,15 +5,29 @@ from next_departures_api.main import app
 test_client = TestClient(app)
 
 
-def test_health_with_sha(monkeypatch):
+def test_health_reports_image_sha(monkeypatch):
     monkeypatch.setenv("IMAGE_SHA", "12345678ah")
+
     response = test_client.get("/health")
+
     assert response.status_code == 200
-    assert os.getenv("IMAGE_SHA") == "12345678ah"
     assert response.json() == {"status": "ok", "image_sha": "12345678ah"}
 
 
-def test_health_no_sha():
+def test_health_without_image_sha_reports_none(monkeypatch):
+    monkeypatch.delenv("IMAGE_SHA", raising=False)
+
     response = test_client.get("/health")
-    assert os.getenv("IMAGE_SHA", None) == None
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "image_sha": None}
+
+
+def test_health_with_empty_image_sha_reports_none(monkeypatch):
+    # The Dockerfile sets IMAGE_SHA="" when the image is built without the build arg.
+    monkeypatch.setenv("IMAGE_SHA", "")
+
+    response = test_client.get("/health")
+
+    assert response.status_code == 200
     assert response.json() == {"status": "ok", "image_sha": None}
