@@ -17,7 +17,6 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
   TEST_TAG: app:test
-  AZURE_CONTAINERAPP_NAME: ca-nextdep-uksouth
 
 jobs:
   test:
@@ -104,10 +103,10 @@ jobs:
       - name: Build and deploy Container App
         uses: azure/container-apps-deploy-action@v2
         with:
-          imageToDeploy: ${{ env.REGISTRY}}/${{ github.actor }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          imageToDeploy: ${{ env.REGISTRY}}/${{ env.IMAGE_NAME }}:${{ github.sha }}
           registryUrl: ${{ env.REGISTRY}}
-          containerAppName: my-container-app
-          resourceGroup: my-rg
+          containerAppName: ${{ vars.CONTAINER_APP }}
+          resourceGroup: ${{ vars.RESOURCE_GROUP }}
 
 
     
