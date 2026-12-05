@@ -111,13 +111,45 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Set SUFFIX and REVISION env vars
+        run: |
+          echo "SUFFIX=r${GITHUB_SHA::7}-${{ github.run_attempt }}" >> "$GITHUB_ENV"
+          echo "REVISION=${{ vars.CONTAINER_APP }}--r${GITHUB_SHA::7}-${{ github.run_attempt }}" >> "$GITHUB_ENV"
       - name: Deploy new revision
         run: |
           az containerapp update \
             -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
             --image "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}" \
+            --revision-suffix $SUFFIX \
             -o none --only-show-errors
-
-
-    
+      - name: Check health of newly deployed revision
+        run: |
+          for i in $(seq 1 30); do 
+          state="$(az containerapp revision show \
+           -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
+           --revision $REVISION --query properties.healthState -o tsv)"
+           echo "attempt $i: $state"
+           [ "$state" = "Healthy" ] && break 
+           [ "$state" != "Healthy" ] && sleep 10;
+          done
+          [ "$state" = "Healthy" ] || { echo "Revision $REVISION is in state $state after 5 minutes"; exit 1; }
+      - name: Check health of new deployment via revision ingress
+        run: |
+          fqdn=$(az containerapp revision show \
+          -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
+          --revision $REVISION --query properties.fqdn -o tsv)
+          [ "$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://$fqdn/health  | jq -r .image_sha)" = "${{ github.sha }}" ] || { echo "https://$fqdn/health image sha does not match the newly deployed sha"; exit 1; }
+          [ "$(curl -s -o /dev/null -w "%{http_code}" https://$fqdn/departures)" = "200" ] || { echo "https://$fqdn/departures did not return 200"; exit 1; }
+      - name: Move traffic to new revision if healthy
+        run: |
+          az containerapp ingress traffic set \
+          -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
+          --revision-weight $REVISION=100
+      - name: Deactivate new revision if any check failed
+        if: failure() && env.REVISION != ''
+        run: |
+          echo "Deploy failed. Deactivating $REVISION. Traffic stays on the previous revision."
+          az containerapp revision deactivate \
+            -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
+            --revision "$REVISION" \
+            || echo "Could not deactivate $REVISION. It may not exist (deploy step failed)."
