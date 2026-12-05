@@ -1,7 +1,8 @@
 import logging
+import os
 from functools import lru_cache
 from typing import Annotated
-import os
+
 from fastapi import Depends, FastAPI, HTTPException, Query
 
 from next_departures_api.config import Settings
