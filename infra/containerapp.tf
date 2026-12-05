@@ -4,6 +4,10 @@ resource "azurerm_container_app_environment" "main" {
   resource_group_name        = azurerm_resource_group.main.name
   logs_destination           = "log-analytics"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 resource "azurerm_container_app" "api" {
@@ -11,6 +15,7 @@ resource "azurerm_container_app" "api" {
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Multiple"
+  workload_profile_name = "Consumption"
 
   template {
     container {
@@ -21,6 +26,18 @@ resource "azurerm_container_app" "api" {
       env {
         name        = "TFL_APP_KEY"
         secret_name = local.tfl_key_secret_name
+      }
+      env {
+        name  = "TIMEOUT"
+        value = "10"
+      }
+      env {
+        name  = "OVERGROUND_STATION_ID"
+        value = "910GBLCHSRD"
+      }
+      env {
+        name  = "TUBE_STATION_ID"
+        value = "940GZZLUBLR"
       }
     }
 
