@@ -29,8 +29,3 @@ gh secret set AZURE_SUBSCRIPTION_ID --body "$(terraform output -raw azure_subscr
 gh variable set RESOURCE_GROUP        --body "$(terraform output -raw resource_group_name)"
 gh variable set CONTAINER_APP         --body "$(terraform output -raw container_app_name)"
 gh variable set APP_FQDN              --body "$(terraform output -raw container_app_fqdn)"
-
-az containerapp registry set \
-  --name "$(terraform output -raw container_app_name)" \
-  --resource-group "$(terraform output -raw resource_group_name)" \
-  --server ghcr.io
