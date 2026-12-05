@@ -110,7 +110,8 @@ jobs:
           az containerapp update \
             -n "${{ vars.CONTAINER_APP }}" -g "${{ vars.RESOURCE_GROUP }}" \
             --image "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}"
+            --revision-suffix "r${GITHUB_SHA::7}-${{ github.run_attempt }}" \
+            -o none --only-show-errors
 
 
     
