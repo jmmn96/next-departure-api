@@ -12,7 +12,6 @@ terraform {
 }
 
 provider "azurerm" {
-  subscription_id = "3724e7d7-baea-48d4-8b1b-ea6b104d12b9"
   resource_providers_to_register = [
     "Microsoft.App",
     "Microsoft.OperationalInsights",

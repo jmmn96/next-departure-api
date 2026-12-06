@@ -6,8 +6,8 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, Query
 
 from next_departures_api.config import Settings
-from next_departures_api.models import ModeName
-from next_departures_api.service import AllModesFailedError, Board, build_board
+from next_departures_api.models import Board, ModeName
+from next_departures_api.service import AllModesFailedError, build_board
 from next_departures_api.tfl_client import TflClient
 
 logging.basicConfig(

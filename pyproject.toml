@@ -1,25 +1,17 @@
 [project]
 name = "next-departures-api"
 version = "0.1.0"
-description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "Jose", email = "josemariam74@gmail.com" }
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "asyncio>=4.0.0",
     "fastapi[standard]>=0.124.4",
     "httpx>=0.28.1",
     "pydantic-settings>=2.16.3",
-    "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
-    "ruff>=0.17.6",
     "uvicorn>=0.33.0",
 ]
-
-[project.scripts]
-next-departures-api = "next_departures_api:main"
 
 [build-system]
 requires = ["uv_build>=0.11.21,<0.12.0"]
