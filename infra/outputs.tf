@@ -6,7 +6,7 @@ output "key_vault_name" {
 output "next_dep_identity" {
   value = azurerm_user_assigned_identity.app.id
 }
-# --- Values the GitHub workflow needs (store as repo *variables*, not secrets: none are sensitive) ---
+# --- Values the GitHub workflow needs (stored as secrets) ---
 
 output "azure_client_id" {
   description = "Client ID of the deploy identity, for azure/login (AZURE_CLIENT_ID)"
