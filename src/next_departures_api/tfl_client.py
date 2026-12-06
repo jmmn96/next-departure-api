@@ -57,7 +57,7 @@ class TflClient:
         async with httpx.AsyncClient(base_url=self.base_url) as client:
             try:
                 response = await client.get(
-                    f"/StopPoint/{station_id}/Arrivals",
+                    f"/StopPoint/{station_id}/Arrival",
                     params={"app_key": self.api_key},
                     timeout=self.timeout,
                 )
