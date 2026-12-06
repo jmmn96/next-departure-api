@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run actionlint on workflow files
+if git diff --staged --name-only | grep -q '^\.github/workflows/'; then
+  actionlint || { echo "actionlint failed. Fix the workflow, or commit with --no-verify."; exit 1; }
+fi
