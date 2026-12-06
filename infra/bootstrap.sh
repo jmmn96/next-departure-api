@@ -8,8 +8,7 @@ gh auth status
 # Need to create identities first and add tfl app key to key vault before we can deploy the container app
 terraform apply \
   -target=azurerm_key_vault.main \
-  -target=azurerm_role_assignment.kv_secrets_officer_deployer \
-  -target=azurerm_role_assignment.kv_secrets_user_app
+  -target=azurerm_role_assignment.kv_secrets_officer_deployer
 
 KV_NAME="$(terraform output -raw key_vault_name)"
 
@@ -20,6 +19,9 @@ do
     [ "$attempt" -lt 10 ] || { echo "Gave up after 10 attempts" >&2; exit 1; } 
     echo "RBAC roles not propagated yet, try $attempt/10"; sleep 30
 done
+
+# The app's role is scoped to the secret, so it can only be created once the secret exists
+terraform apply -target=azurerm_role_assignment.kv_secrets_user_app
 
 terraform apply
 

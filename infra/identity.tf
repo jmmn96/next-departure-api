@@ -32,7 +32,13 @@ resource "azurerm_user_assigned_identity" "app" {
 }
 
 resource "azurerm_role_assignment" "kv_secrets_user_app" {
-  scope                = azurerm_key_vault.main.id
+  # Scoped to the one secret the app needs, not the whole vault
+  scope                = local.tfl_key_secret_resource_id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_user_assigned_identity.app.principal_id
+
+  # Changing the scope replaces the assignment: create the new one first, so the app never loses access
+  lifecycle {
+    create_before_destroy = true
+  }
 }
