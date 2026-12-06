@@ -21,3 +21,11 @@ It exists to demonstrate a production-style delivery pipeline: tests, image buil
 - **GHCR instead of ACR:** no fixed monthly registry cost.
 - **No secrets in CI for tests** *(planned)*: the TfL client is injected as a dependency, and tests run against a saved fixture. The TfL key only exists at runtime.
 - **OIDC from GitHub to Azure** *(planned)*: no long-lived client secret stored in GitHub.
+
+## Setup
+
+After cloning, enable the git hooks once:
+
+```bash
+git config core.hooksPath .githooks
+```

@@ -15,7 +15,8 @@ resource "azurerm_container_app" "api" {
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Multiple"
-  workload_profile_name = "Consumption"
+  workload_profile_name        = "Consumption"
+  max_inactive_revisions       = 5
 
   template {
     container {

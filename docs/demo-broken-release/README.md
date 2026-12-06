@@ -1,0 +1,15 @@
+Pipeline run in https://github.com/jmmn96/next-departure-api/actions/runs/47633340177 - at 09:29 06/12
+![alt text](image.png)
+
+jmmn@Joses-MacBook-Air next-departures-api (demo-broken-release) % az containerapp revision list -n ca-nextdep-uksouth -g rg-nextdep-uksouth -o table
+CreatedTime                Active    Replicas    TrafficWeight    HealthState    ProvisioningState    Name
+-------------------------  --------  ----------  ---------------  -------------  -------------------  ------------------------------
+2026-12-04T11:51:54+00:00  True      0           0                None           Provisioned          ca-nextdep-uksouth--istpoka
+2026-12-05T07:37:55+00:00  True      0           0                Healthy        Provisioned          ca-nextdep-uksouth--rb1a813d-1
+2026-12-05T10:04:45+00:00  True      0           0                Healthy        Provisioned          ca-nextdep-uksouth--r98fd6f9-1
+2026-12-05T20:54:34+00:00  True      0           0                Healthy        Provisioned          ca-nextdep-uksouth--0000001
+2026-12-05T22:20:27+00:00  True      0           0                Healthy        Provisioned          ca-nextdep-uksouth--r396307d-1
+2026-12-06T09:23:29+00:00  True      1           100              Healthy        Provisioned          ca-nextdep-uksouth--r465612a-1
+
+jmmn@Joses-MacBook-Air next-departures-api (demo-broken-release) % curl https://ca-nextdep-uksouth.braveocean-8b282cfb.uksouth.azurecontainerapps.io/departures
+{"departures":[{"line":"Victoria","destination":"Brixton Underground Station","seconds_to_arrival":18,"mode":"tube","platform":"Southbound - Platform 2"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":78,"mode":"tube","platform":"Northbound - Platform 1"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":138,"mode":"tube","platform":"Northbound - Platform 1"},{"line":"Suffragette","destination":"Barking Riverside","seconds_to_arrival":372,"mode":"overground","platform":"Platform 2"},{"line":"Suffragette","destination":"Gospel Oak Rail Station","seconds_to_arrival":432,"mode":"overground","platform":"Platform 1"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":528,"mode":"tube","platform":"Northbound - Platform 1"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":588,"mode":"tube","platform":"Northbound - Platform 1"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":648,"mode":"tube","platform":"Northbound - Platform 1"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":768,"mode":"tube","platform":"Northbound - Platform 1"},{"line":"Victoria","destination":"Walthamstow Central Underground Station","seconds_to_arrival":828,"mode":"tube","platform":"Northbound - Platform 1"}],"warnings":[]}%  
