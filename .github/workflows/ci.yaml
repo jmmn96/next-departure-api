@@ -46,7 +46,7 @@ jobs:
         run: ${{ steps.get_actionlint.outputs.executable }} -color
         shell: bash
   build-and-push-image:
-    needs: test
+    needs: [test, actionlint]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
